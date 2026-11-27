@@ -33,26 +33,35 @@ declare global {
 }
 
 const secretKey = new TextEncoder().encode(env.sessionSecret);
+const roleCache = new Map<string, { permissions: string[]; scope: 'all' | 'region' | 'own'; expiresAt: number }>();
 
 export async function resolveRolePermissions(roleName: string): Promise<{
   permissions: string[];
   scope: 'all' | 'region' | 'own';
 }> {
+  if (env.nodeEnv !== 'test') {
+    const cached = roleCache.get(roleName);
+    if (cached && cached.expiresAt > Date.now()) {
+      return { permissions: cached.permissions, scope: cached.scope };
+    }
+  }
   const roleDoc = await RoleDefinitionModel.findOne({ name: roleName }).lean();
+  let resolved: { permissions: string[]; scope: 'all' | 'region' | 'own' };
   if (roleDoc) {
-    return {
+    resolved = {
       permissions: roleDoc.permissions || [],
       scope: roleDoc.scope || 'own',
     };
+  } else {
+    const fallback = SYSTEM_ROLE_DEFAULTS.find((r) => r.name === roleName);
+    resolved = fallback
+      ? { permissions: [...fallback.permissions], scope: fallback.scope }
+      : { permissions: ['leads:read'], scope: 'own' };
   }
-  const fallback = SYSTEM_ROLE_DEFAULTS.find((r) => r.name === roleName);
-  if (fallback) {
-    return {
-      permissions: [...fallback.permissions],
-      scope: fallback.scope,
-    };
+  if (env.nodeEnv !== 'test') {
+    roleCache.set(roleName, { ...resolved, expiresAt: Date.now() + 30_000 });
   }
-  return { permissions: ['leads:read'], scope: 'own' };
+  return resolved;
 }
 
 export async function createSessionCookie(
@@ -129,18 +138,20 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return;
     }
 
-    const session = await SessionModel.findOne({
-      sessionId: sid,
-      revokedAt: null,
-      expiresAt: { $gt: new Date() },
-    }).lean();
+    const [session, user] = await Promise.all([
+      SessionModel.findOne({
+        sessionId: sid,
+        revokedAt: null,
+        expiresAt: { $gt: new Date() },
+      }).lean(),
+      UserModel.findById(sub).lean(),
+    ]);
 
     if (!session) {
       res.status(401).json({ error: { code: 'SESSION_REVOKED', message: 'Session expired or revoked' } });
       return;
     }
 
-    const user = await UserModel.findById(sub).lean();
     if (!user || !user.active) {
       res.status(403).json({
         error: { code: 'ACCOUNT_DISABLED', message: 'User account is disabled or missing' },

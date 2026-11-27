@@ -137,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: usersData } = useQuery({
     queryKey: ['users-switcher'],
     queryFn: () => apiFetch<{ users: any[] }>('/admin/users'),
-    enabled: isRealAdmin,
+    enabled: isRealAdmin && switcherOpen,
     staleTime: 5 * 60_000,
   });
 

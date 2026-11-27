@@ -44,8 +44,7 @@ async function getScopedFilteredLeads(req: any): Promise<ILead[]> {
 
 // GET /api/v1/reports/overview
 reportsRouter.get('/overview', async (req, res) => {
-  const leads = await getScopedFilteredLeads(req);
-  const cfg = await getSystemConfig();
+  const [leads, cfg] = await Promise.all([getScopedFilteredLeads(req), getSystemConfig()]);
   const period = req.query.period === 'week' ? 'week' : 'month';
 
   const total = leads.length;
