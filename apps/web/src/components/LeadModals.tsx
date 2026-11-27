@@ -35,7 +35,7 @@ export function ModalShell({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -44,19 +44,19 @@ export function ModalShell({
       aria-label={title}
     >
       <div
-        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${
+        className={`flex max-h-[94vh] w-full flex-col overflow-hidden rounded-xl sm:rounded-2xl bg-white shadow-2xl ${
           large ? 'max-w-[1020px]' : 'max-w-[720px]'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 className="text-base font-bold text-ink">{title}</h2>
-          <button onClick={onClose} className="btn-ghost p-1.5" aria-label="Close modal">
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-6 sm:py-4">
+          <h2 className="text-sm sm:text-base font-bold text-ink truncate">{title}</h2>
+          <button onClick={onClose} className="btn-ghost p-1.5 shrink-0" aria-label="Close modal">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-line bg-white px-6 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-white px-4 py-3 sm:px-6 sm:py-3.5">
             {footer}
           </div>
         )}

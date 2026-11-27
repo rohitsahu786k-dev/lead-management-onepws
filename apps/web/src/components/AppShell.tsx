@@ -31,6 +31,7 @@ import {
   ChevronDown,
   UserCheck,
   Undo2,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
@@ -75,6 +76,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { to: '/team', label: 'Team, roles & access', icon: Users, permission: 'users:manage' },
       { to: '/settings', label: 'Settings & automation', icon: Settings, permission: 'settings:manage' },
       { to: '/activity-log', label: 'Activity log', icon: History, permission: 'audit:view' },
+      { to: '/guide', label: 'Platform guide', icon: BookOpen },
     ],
   },
 ];
@@ -416,7 +418,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </button>
 
                 {switcherOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl border border-line bg-white shadow-xl z-50 overflow-hidden">
+                  <div className="fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72 rounded-xl border border-line bg-white shadow-xl z-50 overflow-hidden">
                     <div className="border-b border-line bg-[#fafafa] p-2.5">
                       <div className="mb-1.5 flex items-center justify-between">
                         <span className="text-[11px] font-bold text-ink">Switch User Account</span>
@@ -510,7 +512,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 py-6 lg:px-7 lg:py-7">
+        <main className="mx-auto w-full min-w-0 max-w-[1640px] flex-1 px-3 py-4 sm:px-4 sm:py-6 lg:px-7 lg:py-7">
           {children}
         </main>
       </div>

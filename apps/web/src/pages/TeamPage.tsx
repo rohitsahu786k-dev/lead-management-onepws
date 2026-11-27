@@ -344,7 +344,7 @@ export function TeamPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-5 flex gap-1.5 border-b border-line pb-2">
+      <div className="mb-5 flex gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap border-b border-line pb-2">
         {[
           { id: 'users', label: `Users & Access (${users.length})` },
           { id: 'roles', label: `Roles & Permissions (${roles.length})` },
@@ -368,11 +368,11 @@ export function TeamPage() {
         <section className="card-surface p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[15px] font-bold text-ink">User directory, effective access & credentials</h2>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto shrink-0">
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="select-field w-auto shrink-0"
+                className="select-field w-full sm:w-auto shrink-0"
               >
                 <option value="all">All roles</option>
                 {roles.map((r) => (
@@ -385,7 +385,7 @@ export function TeamPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, role..."
-                className="input-field !w-[230px] shrink-0"
+                className="input-field w-full sm:!w-[230px] shrink-0"
               />
             </div>
           </div>

@@ -250,7 +250,84 @@ export function EnquiriesPage() {
           </button>
         </div>
 
-        <div className="w-full">
+        {/* Mobile / Tablet Card View (< lg) */}
+        <div className="divide-y divide-line/70 lg:hidden">
+          {isLoading ? (
+            <div className="py-10 text-center text-xs text-muted">Loading enquiries...</div>
+          ) : items.length === 0 ? (
+            <div className="py-10 text-center text-xs text-muted">No matching enquiries. Add a new enquiry or reset filters.</div>
+          ) : (
+            items.map((l: any) => (
+              <div key={l.leadCode} className="p-3.5 hover:bg-slate-50/70 transition">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    {canAssign && (
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(l.leadCode)}
+                        onChange={(e) =>
+                          setSelected((prev) =>
+                            e.target.checked
+                              ? [...prev, l.leadCode]
+                              : prev.filter((x) => x !== l.leadCode)
+                          )
+                        }
+                        className="accent-slate-700"
+                      />
+                    )}
+                    <button
+                      onClick={() => setDetailCode(l.leadCode)}
+                      className="text-xs font-bold text-slate-500 hover:text-ink"
+                    >
+                      {l.leadCode}
+                    </button>
+                    <span className="text-[11px] text-muted">· {l.receivedDate}</span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button onClick={() => setDetailCode(l.leadCode)} className="btn-ghost px-2 py-1 text-[11px]">
+                      Open
+                    </button>
+                    {canEdit && (
+                      <button
+                        onClick={() => setEditLead(l)}
+                        title="Edit enquiry"
+                        className="rounded p-1.5 text-muted hover:bg-slate-100 hover:text-ink"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        onClick={() => setDeleteTarget(l)}
+                        title="Archive / Delete lead (Admin only)"
+                        className="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div onClick={() => setDetailCode(l.leadCode)} className="mt-1.5 cursor-pointer">
+                  <div className="text-xs font-bold text-ink break-words">{l.companyName}</div>
+                  {l.subject && <div className="mt-0.5 text-[11px] text-muted break-words">{l.subject}</div>}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+                  <span><strong className="text-ink">{l.businessUnit}</strong> · {l.product}</span>
+                  <span>{l.source}</span>
+                  <span>{l.ownerName || 'Unassigned'}</span>
+                  {l.potentialValue ? <span className="font-semibold text-ink">{formatINR(l.potentialValue)}</span> : null}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <StatusPill status={l.forwardingStatus} />
+                  <StatusPill status={l.status} />
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View (>= lg) */}
+        <div className="hidden lg:block w-full">
           <table className="w-full table-auto text-left text-[11px] align-top">
             <thead>
               <tr className="border-y border-line bg-[#f7f9fc] text-[10px] font-semibold text-[#687b91]">

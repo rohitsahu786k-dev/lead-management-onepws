@@ -374,7 +374,7 @@ export function PipelinePage() {
         <div className="card-surface p-10 text-center text-xs text-muted">Loading sales pipeline...</div>
       ) : (
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-          <div className="grid grid-cols-[repeat(7,minmax(215px,1fr))] gap-3 overflow-x-auto pb-4">
+          <div className="grid grid-cols-[repeat(7,minmax(82vw,1fr))] sm:grid-cols-[repeat(7,minmax(225px,1fr))] gap-3 overflow-x-auto snap-x snap-mandatory pb-4">
             {PIPELINE_LANES.map((lane) => {
               const arr = leadsByLane[lane] || [];
               const limit = laneLimits[lane] || 15;
