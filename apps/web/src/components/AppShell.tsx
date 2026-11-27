@@ -231,7 +231,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`min-h-screen grid bg-canvas transition-all duration-200 ${collapsed ? 'lg:grid-cols-[68px_minmax(0,1fr)]' : 'lg:grid-cols-[238px_minmax(0,1fr)]'
+      className={`min-h-screen w-full max-w-full overflow-x-clip grid grid-cols-[minmax(0,1fr)] bg-canvas transition-all duration-200 ${collapsed ? 'lg:grid-cols-[68px_minmax(0,1fr)]' : 'lg:grid-cols-[238px_minmax(0,1fr)]'
         }`}
     >
       {/* Mobile backdrop */}
@@ -347,7 +347,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 w-full max-w-full flex-col overflow-x-clip">
         {/* Impersonation Banner */}
         {user?.impersonatedBy && (
           <div className="flex flex-wrap items-center justify-between gap-2 bg-[#18181b] px-4 py-2 text-xs text-white lg:px-7">
@@ -367,21 +367,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-3 border-b border-line bg-white px-4 lg:px-7 shadow-[0_2px_10px_rgba(22,22,22,0.03)]">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex h-[64px] sm:h-[68px] w-full max-w-full items-center justify-between gap-2 border-b border-line bg-white px-3 sm:px-4 lg:px-7 shadow-[0_2px_10px_rgba(22,22,22,0.03)]">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden rounded-lg border border-line p-2 text-ink"
+              className="lg:hidden shrink-0 rounded-lg border border-line p-2 text-ink"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="text-xs text-muted">
-              Workspace / <strong className="font-semibold text-ink">{currentNav?.label || 'Overview'}</strong>
+            <div className="truncate text-xs text-muted">
+              <span className="hidden sm:inline">Workspace / </span>
+              <strong className="font-semibold text-ink">{currentNav?.label || 'Overview'}</strong>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <div className="relative hidden md:block w-52 lg:w-60">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted" />
               <input
