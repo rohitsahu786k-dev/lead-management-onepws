@@ -23,6 +23,7 @@ const LOCKOUT_MINUTES = 15;
 const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(1),
+  rememberMe: z.boolean().optional().default(true),
 });
 
 authRouter.get('/config', (_req, res) => {
@@ -113,7 +114,7 @@ authRouter.post('/login', async (req, res) => {
   await user.save();
 
   const { permissions, scope } = await resolveRolePermissions(user.role);
-  const { csrfToken } = await createSessionCookie(res, user, req);
+  const { csrfToken } = await createSessionCookie(res, user, req, null, parsed.data.rememberMe);
   await recordAudit({
     actor: { name: user.name, id: String(user._id), role: user.role },
     action: 'User signed in',

@@ -49,15 +49,24 @@ export function createApp() {
   );
 
   app.use(
-    cors({
-      origin: (origin, cb) => {
-        if (!origin || env.corsAllowedOrigins.includes(origin)) {
-          cb(null, true);
-        } else {
-          cb(new Error('Origin not allowed by CORS'));
-        }
-      },
-      credentials: true,
+    cors((req, cb) => {
+      const origin = req.headers.origin;
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+      const isSameHost =
+        Boolean(origin && host) &&
+        (origin === `https://${host}` || origin === `http://${host}`);
+      const isAllowed =
+        !origin ||
+        isSameHost ||
+        env.corsAllowedOrigins.includes(origin) ||
+        /^https:\/\/([a-z0-9-]+\.)?onepws\.com$/i.test(origin) ||
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+
+      if (isAllowed) {
+        cb(null, { origin: true, credentials: true });
+      } else {
+        cb(new Error('Origin not allowed by CORS'));
+      }
     })
   );
 

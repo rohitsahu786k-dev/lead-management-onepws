@@ -59,11 +59,13 @@ export async function createSessionCookie(
   res: Response,
   user: IUser,
   req: Request,
-  impersonatedBy?: string | null
+  impersonatedBy?: string | null,
+  rememberMe = true
 ): Promise<{ csrfToken: string; sessionId: string }> {
   const sessionId = crypto.randomBytes(24).toString('hex');
   const csrfToken = crypto.randomBytes(24).toString('hex');
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const ttlDays = rememberMe ? 30 : 1;
+  const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
 
   await SessionModel.create({
     sessionId,
@@ -81,7 +83,7 @@ export async function createSessionCookie(
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime('7d')
+    .setExpirationTime(`${ttlDays}d`)
     .sign(secretKey);
 
   res.cookie(SESSION_COOKIE, token, {

@@ -1,14 +1,22 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Lock, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 export function LoginPage() {
   const { refreshUser } = useAuth();
-  const [email, setEmail] = useState('admin@onepws.com');
+  const [email, setEmail] = useState(() => {
+    try {
+      return localStorage.getItem('onepws_remember_email') || 'admin@onepws.com';
+    } catch {
+      return 'admin@onepws.com';
+    }
+  });
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
 
   const { data: authConfig } = useQuery({
@@ -28,8 +36,14 @@ export function LoginPage() {
     try {
       await apiFetch('/auth/login', {
         method: 'POST',
-        json: { email, password },
+        json: { email, password, rememberMe },
       });
+      try {
+        if (rememberMe) localStorage.setItem('onepws_remember_email', email.trim());
+        else localStorage.removeItem('onepws_remember_email');
+      } catch {
+        // ignore storage errors
+      }
       toast.success('Signed in securely');
       await refreshUser();
     } catch (err: any) {
@@ -74,7 +88,9 @@ export function LoginPage() {
             </label>
             <input
               id="login-email"
+              name="email"
               type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -86,16 +102,37 @@ export function LoginPage() {
             <label htmlFor="login-password" className="mb-1 block text-xs font-semibold text-muted">
               Password
             </label>
-            <input
-              id="login-password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input-field"
-              placeholder="Enter password"
-            />
+            <div className="relative">
+              <input
+                id="login-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input-field !pr-10"
+                placeholder="Enter password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink transition"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
+          <label className="flex items-center gap-2 text-xs text-muted select-none cursor-pointer">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-line accent-[#18181b]"
+            />
+            <span>Remember me (stay signed in for 30 days)</span>
+          </label>
           <button type="submit" disabled={loading} className="btn-primary w-full py-2.5">
             <Lock className="h-3.5 w-3.5" />
             {loading ? 'Signing in...' : 'Sign in'}
