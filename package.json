@@ -1,0 +1,25 @@
+{
+  "name": "onepws-lead-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ONEPWS Lead Intelligence — Production MERN CRM Monorepo",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @onepws/api --filter @onepws/web dev",
+    "dev:all": "pnpm --parallel --filter @onepws/api --filter @onepws/worker --filter @onepws/web dev",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "seed": "pnpm --filter @onepws/api seed",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}

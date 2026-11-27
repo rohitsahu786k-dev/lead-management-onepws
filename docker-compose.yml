@@ -1,0 +1,80 @@
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file:
+      - .env.example
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/onepws_crm?replicaSet=rs0
+      REDIS_URL: redis://redis:6379
+      DEMO_MODE: "true"
+      LIVE_EMAIL_ENABLED: "false"
+      LIVE_WHATSAPP_ENABLED: "false"
+      LIVE_INTEGRATIONS_ENABLED: "false"
+    ports:
+      - "4000:4000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file:
+      - .env.example
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/onepws_crm?replicaSet=rs0
+      REDIS_URL: redis://redis:6379
+      API_BASE_URL: http://api:4000
+      LIVE_EMAIL_ENABLED: "false"
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:
+  redis_data:
